@@ -64,6 +64,16 @@ You need [Docker](https://www.docker.com/) and [Node.js](https://nodejs.org/) 20
 
 Run `import` and then `drift` again whenever you want newer detections. Neither creates duplicates.
 
+## Tests
+
+```
+npm --prefix app test
+```
+
+The tests check the risk scores, saved alerts, shape repair, repeated imports and drift inside Oracle. They use fixed data, not the live services, and undo their own changes. If one times out, commit or roll back any open work in your SQL editor first.
+
+GitHub Actions builds the database from zero and runs them on [every pull request](.github/workflows/tests.yml).
+
 ## Limits
 
 - **A detection is not proof of oil.** Many detections have low confidence, and the map shows the score.
