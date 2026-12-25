@@ -56,7 +56,8 @@ function showRisks(risks) {
     const level = el("span", "");
     level.style.width = `${r.score}%`;
     bar.append(level);
-    const distance = r.km === 0 ? "Oil has reached it" : `${r.km} km from the oil`;
+    const reached = r.oiledPct ? `Oil has reached it, ${r.oiledPct}% oiled` : "Oil has reached it";
+    const distance = r.km === 0 ? reached : `${r.km} km from the oil`;
     item.append(row, bar, el("div", "muted", distance + (r.alertSaved ? " · alert saved" : "")));
     return item;
   }));
