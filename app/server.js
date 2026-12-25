@@ -41,16 +41,31 @@ const SNAPSHOTS_SQL = `
   WHERE  s.spill_id = :id
   ORDER  BY s.observed_at`;
 
-// The spill_risk view, plus whether raise_alerts() has saved an alert
+// The spill_risk view, plus how much of each protected area is oiled
+// and whether raise_alerts() has saved an alert
 const RISKS_SQL = `
+  WITH oiled AS (
+    SELECT s.snapshot_id, p.area_name,
+           ROUND(100 *
+                 SDO_GEOM.SDO_AREA(
+                   SDO_GEOM.SDO_INTERSECTION(p.geom, s.geom, 0.05),
+                   0.05, 'unit=SQ_KM')
+                 / SDO_GEOM.SDO_AREA(p.geom, 0.05, 'unit=SQ_KM'), 1) AS pct
+    FROM   spill_snapshots s
+    JOIN   protected_areas p
+    ON     SDO_RELATE(p.geom, s.geom, 'mask=ANYINTERACT') = 'TRUE'
+    WHERE  s.spill_id = :id
+  )
   SELECT r.snapshot_id AS "snapshotId", r.site_name AS "site",
          ROUND(r.km, 1) AS "km", r.score AS "score",
          CASE WHEN r.score >= 75 THEN 'CRITICAL'
               WHEN r.score >= 50 THEN 'HIGH'
               WHEN r.score >= 25 THEN 'MEDIUM'
               ELSE 'LOW' END AS "risk",
+         CASE WHEN r.site_type = 'PROTECTED_AREA' THEN NVL(o.pct, 0) END AS "oiledPct",
          CASE WHEN a.alert_id IS NULL THEN 0 ELSE 1 END AS "alertSaved"
   FROM   spill_risk r
+  LEFT JOIN oiled o ON o.snapshot_id = r.snapshot_id AND o.area_name = r.site_name
   LEFT JOIN alerts a ON a.snapshot_id = r.snapshot_id AND a.site_name = r.site_name
   WHERE  r.spill_id = :id
   ORDER  BY r.snapshot_id, r.score DESC, r.site_name`;
