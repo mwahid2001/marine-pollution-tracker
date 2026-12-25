@@ -1,0 +1,15 @@
+# Local Oracle Database Free for the marine pollution tracker demo.
+name: marine-tracker
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    container_name: marine-oracle
+    ports:
+      - "127.0.0.1:1521:1521"   # reachable from this computer only
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD}
+    volumes:
+      - oradata:/opt/oracle/oradata
+      - ./sql:/sql:ro
+volumes:
+  oradata:
