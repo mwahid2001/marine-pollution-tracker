@@ -1,0 +1,29 @@
+# Builds the database from zero and runs the tests, for every pull request and every change to main.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Create throwaway passwords
+        run: |
+          echo "ORACLE_PWD=T$(openssl rand -hex 12)" >> .env
+          echo "MARINE_PWD=T$(openssl rand -hex 12)" >> .env
+      - name: Start Oracle
+        run: docker compose up -d --wait --wait-timeout 600
+      - run: npm ci
+        working-directory: app
+      - run: npm run setup
+        working-directory: app
+      - run: npm test
+        working-directory: app
