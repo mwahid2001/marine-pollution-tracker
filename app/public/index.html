@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marine Pollution Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://js.arcgis.com/5.2/@arcgis/core/assets/esri/themes/light/main.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Marine Pollution Tracker</h1>
+    <p>Independent demo</p>
+    <div class="views" role="group" aria-label="Choose what the map shows">
+      <button id="view-spill" type="button" aria-pressed="true">Simulated spill</button>
+      <button id="view-slicks" type="button" aria-pressed="false">Satellite detections</button>
+    </div>
+  </header>
+  <main>
+    <div id="map" aria-label="Map of the spill and nearby sites"></div>
+    <aside id="slick-panel" hidden>
+      <section aria-live="polite">
+        <p id="slick-period" class="time"></p>
+        <p class="area"><strong id="slick-count">–</strong> <span id="slick-word">detections</span></p>
+      </section>
+      <p class="muted key">Possible oil slicks seen by satellite. A detection is not proof of oil. Faint shapes have a confidence below 50%. Passes are separate sightings, so this does not track one slick moving.</p>
+      <h2>Highest confidence first</h2>
+      <p class="muted">Choose one to see where it may have drifted.</p>
+      <ul id="slicks"></ul>
+      <p class="muted key">Data: <a href="https://cerulean.skytruth.org">SkyTruth Cerulean</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Shapes converted and repaired in Oracle.</p>
+    </aside>
+    <aside id="drift-panel" hidden>
+      <button id="drift-back" type="button" class="link">← All detections</button>
+      <section aria-live="polite">
+        <p id="drift-time" class="time"></p>
+        <p class="area"><strong id="drift-moved">–</strong> km moved</p>
+        <p id="drift-nearest"></p>
+        <p id="drift-closest" class="muted"></p>
+      </section>
+      <h2>This is an estimate</h2>
+      <p class="muted">Dashed line: where the satellite saw it. Blue: where it may have gone, using the sea current plus 3% of the wind speed. The shape does not spread, break up or stop at the coast. Not for real emergencies.</p>
+      <p id="drift-slick" class="muted key"></p>
+      <p class="muted key">Weather: <a href="https://open-meteo.com">Open-Meteo</a>,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Slick:
+        <a href="https://cerulean.skytruth.org">SkyTruth Cerulean</a>, CC BY-SA 4.0, moved by this app.</p>
+    </aside>
+    <aside id="spill-panel">
+      <p class="muted">The spill and coral zone are simulated.</p>
+      <section aria-live="polite">
+        <p id="time" class="time">Loading…</p>
+        <p class="area"><strong id="area">–</strong> km² of oil</p>
+        <p id="growth" class="muted"></p>
+      </section>
+      <h2>Sites at risk</h2>
+      <ol id="risks"></ol>
+      <p class="muted key">Score = importance × closeness, out of 100. Anything 20 km or further away scores 0.</p>
+    </aside>
+  </main>
+  <footer id="timeline">
+    <button id="play" type="button">Play</button>
+    <input id="slider" type="range" min="0" max="0" value="0" step="1" aria-label="Time">
+    <div id="ticks"></div>
+  </footer>
+</body>
+</html>
